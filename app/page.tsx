@@ -4,6 +4,18 @@ import { useState, useEffect } from "react";
 import { config } from "@/lib/config";
 import { trackSectionView } from "@/hooks/useVisitorTracking";
 
+type Project = {
+  name: string;
+  description: string;
+  link: string;
+  image?: string | null;
+  emoji?: string;
+  type: string;
+  status: string;
+  title: string;
+  featured?: boolean;
+};
+
 export default function Home() {
   const [activeSection, setActiveSection] = useState("skills");
   const [projects, setProjects] = useState([]);
@@ -48,6 +60,14 @@ export default function Home() {
       setLoading(false);
     }
   };
+
+  // Featured projects first, then research, then the rest (newest first)
+  const newestFirst: Project[] = [...projects].reverse();
+  const orderedProjects: Project[] = [
+    ...newestFirst.filter((project) => project.featured),
+    ...config.research,
+    ...newestFirst.filter((project) => !project.featured),
+  ];
 
   const skillCategories = [
     {
@@ -294,77 +314,14 @@ export default function Home() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {/* Research Projects */}
-                  {config.research &&
-                    config.research.map((project, idx) => (
-                      <div
-                        key={`research-${idx}`}
-                        className="rounded-lg border border-white/10 bg-white/2 hover:bg-white/5 transition-all duration-300 overflow-hidden relative"
-                      >
-                        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 p-3 sm:p-4 min-h-32">
-                          {/* Emoji Section */}
-                          <div className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-md overflow-hidden flex items-center justify-center bg-white/5 text-3xl sm:text-4xl">
-                            {project.emoji}
-                          </div>
-
-                          {/* Content Section */}
-                          <div className="flex-1 min-w-0 pr-10 sm:pr-12 flex flex-col">
-                            <div className="flex-1">
-                              <h3 className="text-sm sm:text-base font-semibold text-white">
-                                {project.name}
-                              </h3>
-                              <p className="text-xs text-zinc-400 mt-1 leading-relaxed line-clamp-2">
-                                {project.description}
-                              </p>
-                            </div>
-                            <div className="flex flex-wrap gap-1.5 sm:gap-2 items-center mt-2 sm:mt-3 text-xs">
-                              <span className="px-1.5 py-0.5 rounded-full bg-white/5 text-zinc-500 border border-white/10">
-                                {project.status}
-                              </span>
-                              <span className="text-zinc-600">•</span>
-                              <span className="text-zinc-500">
-                                {project.type}
-                              </span>
-                              <span className="text-zinc-600">•</span>
-                              <span className="text-zinc-500">
-                                {project.title}
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* Visit Icon Button - Bottom Right */}
-                          <a
-                            href={project.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="absolute bottom-3 sm:bottom-4 right-3 sm:right-4 w-8 h-8 flex items-center justify-center rounded-md bg-white/10 hover:bg-white/20 border border-white/20 text-white transition-all duration-300"
-                            title="Visit project"
-                          >
-                            <svg
-                              width="16"
-                              height="16"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                            >
-                              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                            </svg>
-                          </a>
-                        </div>
-                      </div>
-                    ))}
-
-                  {/* Regular Projects from GitHub */}
-                  {[...projects].reverse().map((project, idx) => (
+                  {orderedProjects.map((project) => (
                     <div
-                      key={`project-${idx}`}
+                      key={project.name}
                       className="rounded-lg border border-white/10 bg-white/2 hover:bg-white/5 transition-all duration-300 overflow-hidden relative"
                     >
                       <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 p-3 sm:p-4 min-h-32">
-                        {/* Image Section */}
-                        {project.image && (
+                        {/* Image or Emoji Section */}
+                        {project.image ? (
                           <div className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-md overflow-hidden">
                             <img
                               src={project.image}
@@ -372,6 +329,12 @@ export default function Home() {
                               className="w-full h-full object-cover"
                             />
                           </div>
+                        ) : (
+                          project.emoji && (
+                            <div className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-md overflow-hidden flex items-center justify-center bg-white/5 text-3xl sm:text-4xl">
+                              {project.emoji}
+                            </div>
+                          )
                         )}
 
                         {/* Content Section */}
